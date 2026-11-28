@@ -2,7 +2,7 @@
 // Strategy: answer from the cache right away (instant open, works offline),
 // then fetch a fresh copy in the background so the next open gets any update.
 // Bump VERSION when you want every phone to drop its old cache.
-const VERSION = 'ledger-v1';
+const VERSION = 'ledger-v2';
 const FILES = [
   './',
   './index.html',

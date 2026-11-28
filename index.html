@@ -106,6 +106,7 @@ button:focus-visible,input:focus-visible{outline:1.5px solid var(--gold);outline
 .amount .cur{font-size:20px;color:var(--mute);margin-right:6px;letter-spacing:0}
 .amount.err{color:var(--danger)}
 .err-msg{text-align:right;font-size:12px;color:var(--danger);min-height:16px;padding-right:4px}
+.err-msg.hint{color:var(--mute);font-size:13px}
 .cats{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .chip{padding:7px 13px;border-radius:999px;border:1px solid var(--line);font-size:14px;color:var(--mute)}
 .chip.on{border-color:var(--gold);color:var(--gold);background:var(--gold-soft)}
@@ -117,7 +118,9 @@ button:focus-visible,input:focus-visible{outline:1.5px solid var(--gold);outline
 .key{height:52px;border-radius:12px;background:var(--surface-2);font-size:22px;font-weight:300}
 .key:active{background:var(--line)}
 .key.fn{font-size:15px;color:var(--mute)}
-.key.save{grid-column:4;grid-row:3 / span 2;height:auto;background:var(--gold);color:var(--on-gold);font-size:16px;font-weight:500}
+.key.op{font-size:24px;color:var(--gold)}
+.key.save{background:var(--gold);color:var(--on-gold);font-size:16px;font-weight:500}
+.key.save.eq{font-size:26px;font-weight:400}
 .key.save:active{background:#B89859}
 .sheet-del{display:block;margin:12px auto 0;font-size:13px;color:var(--danger);padding:6px 10px}
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:40;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-size:14px;display:flex;gap:14px;align-items:center;white-space:nowrap;max-width:calc(100vw - 32px)}
@@ -224,10 +227,9 @@ button:focus-visible,input:focus-visible{outline:1.5px solid var(--gold);outline
   </div>
   <div class="keypad" id="keypad">
     <button class="key" data-k="7">7</button><button class="key" data-k="8">8</button><button class="key" data-k="9">9</button><button class="key fn" data-k="back" aria-label="Backspace">⌫</button>
-    <button class="key" data-k="4">4</button><button class="key" data-k="5">5</button><button class="key" data-k="6">6</button><button class="key fn" data-k="clear">C</button>
-    <button class="key" data-k="1">1</button><button class="key" data-k="2">2</button><button class="key" data-k="3">3</button>
-    <button class="key" data-k=".">.</button><button class="key" data-k="0">0</button><button class="key" data-k="00">00</button>
-    <button class="key save" data-k="save" id="saveKey">记下</button>
+    <button class="key" data-k="4">4</button><button class="key" data-k="5">5</button><button class="key" data-k="6">6</button><button class="key op" data-k="+" aria-label="Plus">+</button>
+    <button class="key" data-k="1">1</button><button class="key" data-k="2">2</button><button class="key" data-k="3">3</button><button class="key op" data-k="-" aria-label="Minus">−</button>
+    <button class="key fn" data-k="clear">C</button><button class="key" data-k="0">0</button><button class="key" data-k=".">.</button><button class="key save" data-k="save" id="saveKey">记下</button>
   </div>
   <button class="sheet-del" id="sheetDel" hidden data-i18n="delEntry">删除这笔</button>
 </section>
@@ -241,7 +243,7 @@ const I18N = {
     budgetUsed:'预算已用 {p}%', left:'剩余 RM{v}', over:'超支 RM{v}', recent:'最近 30 天', today:'今天', yesterday:'昨天',
     emptyT:'还没有记录', emptyB:'点下方的 + 记下第一笔，比如今天的午饭。',
     out:'支出', in:'收入', note:'备注（可选）', save:'记下', saveEdit:'保存', delEntry:'删除这笔', del:'删除',
-    deleted:'已删除', undo:'撤销', saved:'已记下', updated:'已更新', needAmt:'先输入金额',
+    deleted:'已删除', undo:'撤销', saved:'已记下', updated:'已更新', needAmt:'先输入金额', needPositive:'结果要大于 0',
     saveFail:'没保存上，手机存储可能已满。', byCat:'分类占比', noData:'这个月没有支出。', monthEmpty:'最近 30 天没有记录。',
     lang:'语言', langAuto:'跟随系统', monthlyBudget:'每月预算', budgetHint:'设为 0 表示不设预算。',
     backup:'备份', export:'导出 CSV', import:'导入 CSV',
@@ -259,7 +261,7 @@ const I18N = {
     budgetUsed:'{p}% of budget', left:'RM{v} left', over:'RM{v} over', recent:'Last 30 days', today:'Today', yesterday:'Yesterday',
     emptyT:'No entries yet', emptyB:'Tap + below to log your first one, like today’s lunch.',
     out:'Expense', in:'Income', note:'Note (optional)', save:'Save', saveEdit:'Save', delEntry:'Delete entry', del:'Delete',
-    deleted:'Deleted', undo:'Undo', saved:'Saved', updated:'Updated', needAmt:'Enter an amount first',
+    deleted:'Deleted', undo:'Undo', saved:'Saved', updated:'Updated', needAmt:'Enter an amount first', needPositive:'The total must be more than 0',
     saveFail:'Couldn’t save. Your phone’s storage may be full.', byCat:'By category', noData:'No spending this month.', monthEmpty:'No entries in the last 30 days.',
     lang:'Language', langAuto:'System', monthlyBudget:'Monthly budget', budgetHint:'Set to 0 for no budget.',
     backup:'Backup', export:'Export CSV', import:'Import CSV',
@@ -484,7 +486,7 @@ function openSheet(entry){
   else Object.assign(F, { id:null, type:'out', amt:'0', cat:'food', catTouched:false, ts:0 });
   $('#noteIn').value = entry ? (entry.note || '') : '';
   $('#dateIn').value = entry ? entry.date : dkey(new Date());
-  $('#amtErr').textContent = ''; $('#amt').classList.remove('err');
+  $('#amt').classList.remove('err');
   F.open = true; renderSheet();
   $('#scrim').hidden = false; $('#sheet').classList.add('open');
 }
@@ -493,29 +495,71 @@ function closeSheet(){
   if (document.activeElement) document.activeElement.blur();
 }
 function fmtInput(c){ const v = c/100; return Number.isInteger(v) ? String(v) : v.toFixed(2).replace(/0$/, ''); }
+/* Amount is a small expression like "7+7" or "120-15.5": numbers joined by + and -. */
+const isOp = ch => ch === '+' || ch === '-';
+const hasOp = a => /[+\-]/.test(a);
+const lastNum = a => a.split(/[+\-]/).pop();
+function evalExpr(a){
+  let total = 0, sign = 1, any = false;
+  for (const tk of a.match(/[+\-]|[0-9.]+/g) || []) {
+    if (tk === '+') sign = 1; else if (tk === '-') sign = -1;
+    else { const v = parseFloat(tk); if (isFinite(v)) { total += sign * Math.round(v * 100); any = true; } }
+  }
+  return any ? total : 0;
+}
+function fmtExpr(a){
+  return a.replace(/[0-9]+/g, (m, off) => a[off - 1] === '.' ? m : Number(m).toLocaleString('en-US'))
+          .replace(/\+/g, ' + ').replace(/-/g, ' − ');
+}
+function setAmtMsg(msg, isErr){
+  const el = $('#amtErr'); el.textContent = msg; el.classList.toggle('hint', !isErr);
+  $('#amt').classList.toggle('err', !!isErr);
+}
 function renderSheet(){
   document.querySelectorAll('#typeSeg button').forEach(b => b.classList.toggle('on', b.dataset.type === F.type));
-  const [i, d] = F.amt.split('.');
-  $('#amtV').textContent = Number(i).toLocaleString('en-US') + (d !== undefined ? '.' + d : '');
+  const shown = fmtExpr(F.amt), v = $('#amtV');
+  v.textContent = shown;
+  v.parentElement.style.fontSize = shown.length > 18 ? '24px' : shown.length > 11 ? '30px' : '';
+  if (!$('#amt').classList.contains('err')) {
+    const r = evalExpr(F.amt);
+    setAmtMsg(hasOp(F.amt) ? '= ' + (r < 0 ? '-RM' : 'RM') + money(r) : '', false);
+  }
   $('#cats').innerHTML = CATS[F.type].map(c => `<button class="chip ${c===F.cat?'on':''}" data-cat="${c}">${esc(catName(c))}</button>`).join('');
-  $('#saveKey').textContent = F.id ? t('saveEdit') : t('save');
+  const sk = $('#saveKey'), eq = hasOp(F.amt);
+  sk.textContent = eq ? '=' : (F.id ? t('saveEdit') : t('save'));
+  sk.classList.toggle('eq', eq);
   $('#sheetDel').hidden = !F.id;
 }
 function press(k){
   let a = F.amt;
-  if (k === 'save') return submit();
-  if (k === 'back') a = a.length > 1 ? a.slice(0, -1) : '0';
+  if (k === 'save') { if (hasOp(a)) k = '='; else return submit(); }
+  if (k === '=') {
+    if (!hasOp(a)) return;
+    const r = evalExpr(a);
+    if (r <= 0) { shakeAmt(t('needPositive')); return; }
+    a = fmtInput(r);
+  }
+  else if (k === 'back') a = a.length > 1 ? a.slice(0, -1) : '0';
   else if (k === 'clear') a = '0';
-  else if (k === '.') { if (!a.includes('.')) a += '.'; }
+  else if (isOp(k)) {
+    if (a.endsWith('.')) a = a.slice(0, -1);
+    if (isOp(a.slice(-1))) a = a.slice(0, -1) + k;
+    else if (a.length < 40) a += k;
+  }
+  else if (k === '.') { const n = lastNum(a); if (!n.includes('.')) a += n === '' ? '0.' : '.'; }
   else {
     for (const ch of k) {
-      const [ip, dp] = a.split('.');
+      const n = lastNum(a), [ip, dp] = n.split('.');
       if (dp !== undefined) { if (dp.length < 2) a += ch; }
-      else if (ip === '0') a = ch;
-      else if (ip.length < 9) a += ch;
+      else if (ip === '0') a = a.slice(0, -1) + ch;
+      else if (ip.length < 9 && a.length < 40) a += ch;
     }
   }
-  F.amt = a; $('#amtErr').textContent = ''; $('#amt').classList.remove('err'); renderSheet();
+  F.amt = a; $('#amt').classList.remove('err'); renderSheet();
+}
+function shakeAmt(msg){
+  const a = $('#amt'); a.classList.remove('shake'); void a.offsetWidth; a.classList.add('shake');
+  setAmtMsg(msg, true);
 }
 function guessCat(text){
   const s = text.toLowerCase(); if (!s) return null;
@@ -523,11 +567,8 @@ function guessCat(text){
   return null;
 }
 function submit(){
-  const cents = Math.round(parseFloat(F.amt) * 100);
-  if (!cents || cents <= 0) {
-    const a = $('#amt'); a.classList.add('err'); a.classList.remove('shake'); void a.offsetWidth; a.classList.add('shake');
-    $('#amtErr').textContent = t('needAmt'); return;
-  }
+  const cents = evalExpr(F.amt);
+  if (cents <= 0) { shakeAmt(hasOp(F.amt) ? t('needPositive') : t('needAmt')); return; }
   const date = $('#dateIn').value || dkey(new Date());
   const entry = { id:F.id || newId(), kind:'entry', type:F.type, cents, cat:F.cat, note:$('#noteIn').value.trim().slice(0, 40), date, ts:F.ts || Date.now() };
   const editing = !!F.id;
@@ -552,7 +593,8 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { closeSheet(); return; }
   if (e.target.tagName === 'INPUT') return;
   if (/^[0-9]$/.test(e.key)) press(e.key);
-  else if (e.key === '.') press('.');
+  else if (e.key === '.' || e.key === '+' || e.key === '-') press(e.key);
+  else if (e.key === '=') press('=');
   else if (e.key === 'Backspace') press('back');
   else if (e.key === 'Enter') { e.preventDefault(); submit(); }
 });
