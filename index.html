@@ -493,6 +493,7 @@ function openSheet(entry){
 function closeSheet(){
   F.open = false; $('#sheet').classList.remove('open'); $('#scrim').hidden = true;
   if (document.activeElement) document.activeElement.blur();
+  if (reloadPending) setTimeout(() => location.reload(), 300);
 }
 function fmtInput(c){ const v = c/100; return Number.isInteger(v) ? String(v) : v.toFixed(2).replace(/0$/, ''); }
 /* Amount is a small expression like "7+7" or "120-15.5": numbers joined by + and -. */
@@ -696,7 +697,20 @@ load(); resolveLang(); applyI18n(); render();
 const syncOnline = () => showNote(navigator.onLine ? '' : t('offline'));
 window.addEventListener('online', syncOnline); window.addEventListener('offline', syncOnline); syncOnline();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
-if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('./sw.js').catch(() => {});
+/* Updates: check for a new version whenever the app comes to the front; when one
+   takes over, reload (or wait until the entry sheet is closed). */
+let reloadPending = false;
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('./sw.js', { updateViaCache:'none' }).then(reg => {
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+  }).catch(() => {});
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController || reloadPending) return;
+    reloadPending = true;
+    if (!F.open) location.reload();
+  });
+}
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 </script>
 </body>
