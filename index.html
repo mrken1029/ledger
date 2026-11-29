@@ -45,8 +45,13 @@ button:focus-visible,input:focus-visible{outline:1.5px solid var(--gold);outline
 .track i{display:block;height:100%;background:var(--gold);border-radius:2px;transition:width .4s}
 .track.over i{background:var(--danger)}
 .budget .label{display:flex;justify-content:space-between;margin-top:8px;font-size:12px}
-.bars{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;height:84px;margin-top:26px}
-.bar{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.barcap{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:26px;font-size:13px;color:var(--mute)}
+.barcap b{font-weight:400;color:var(--fg);font-size:15px}
+.barcap b.inc{color:var(--income)}
+.bars{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;height:92px;margin-top:10px}
+.bar{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;padding-top:6px;border-radius:8px}
+.bar:active{background:var(--surface)}
+.bar.today span{color:var(--mute)}
 .bar i{display:block;width:100%;max-width:26px;background:var(--surface-2);border-radius:3px;min-height:3px;transition:height .4s}
 .bar.on i{background:var(--gold)}
 .bar span{font-size:11px;color:var(--faint)}
@@ -145,7 +150,8 @@ button:focus-visible,input:focus-visible{outline:1.5px solid var(--gold);outline
       <div class="track" id="budgetTrack"><i style="width:0"></i></div>
       <div class="label"><span id="budgetL"></span><span id="budgetR"></span></div>
     </div>
-    <div class="bars" id="bars" aria-hidden="true"></div>
+    <div class="barcap" id="barCap" aria-live="polite"></div>
+    <div class="bars" id="bars"></div>
     <div id="note" class="note" hidden></div>
     <div id="homeList"></div>
   </section>
@@ -387,7 +393,10 @@ function renderHome(){
   const days = [];
   for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); const k = dkey(d); days.push({ d, v:sumOf(S.entries.filter(e => e.date === k), 'out') }); }
   const max = Math.max(1, ...days.map(x => x.v));
-  $('#bars').innerHTML = days.map((x, i) => `<div class="bar ${i===6?'on':''}"><i style="height:${Math.max(4, x.v/max*100)}%"></i><span>${esc(t('wk')[x.d.getDay()])}</span></div>`).join('');
+  const sel = S.barSel ?? 6, sd = days[sel];
+  $('#bars').innerHTML = days.map((x, i) => `<button class="bar ${i===sel?'on':''} ${i===6?'today':''}" data-bar="${i}" aria-pressed="${i===sel}" aria-label="${esc(dayLabel(dkey(x.d)))} RM${money(x.v)}"><i style="height:${Math.max(4, x.v/max*100)}%"></i><span>${esc(t('wk')[x.d.getDay()])}</span></button>`).join('');
+  const dayIn = sumOf(S.entries.filter(e => e.date === dkey(sd.d)), 'in');
+  $('#barCap').innerHTML = `<span>${esc(dayLabel(dkey(sd.d)))}</span><span>${esc(t('out'))} <b>RM${money(sd.v)}</b>${dayIn ? ` · ${esc(t('in'))} <b class="inc">RM${money(dayIn)}</b>` : ''}</span>`;
   const since = new Date(); since.setDate(since.getDate() - 30); const sk = dkey(since);
   const recent = S.entries.filter(e => e.date >= sk);
   const el = $('#homeList');
@@ -471,6 +480,8 @@ document.addEventListener('click', e => {
     const en = S.entries.find(x => x.id === main.parentElement.dataset.id); if (en) openSheet(en);
     return;
   }
+  const bar = e.target.closest('[data-bar]');
+  if (bar) { const i = Number(bar.dataset.bar); S.barSel = (S.barSel ?? 6) === i ? 6 : i; renderHome(); return; }
   const g = e.target.closest('[data-go]'); if (g) { go(g.dataset.go); return; }
   if (!e.target.closest('.row')) closeAllRows();
 });
