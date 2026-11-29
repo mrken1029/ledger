@@ -12,15 +12,44 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script>
+/* Theme runs before the page paints, so there is no flash of the wrong colours.
+   Preference lives in settings.theme: 'auto' (follow the phone) | 'dark' | 'light'. */
+(function(){
+  var mq = window.matchMedia ? matchMedia('(prefers-color-scheme: light)') : null;
+  var pref = 'auto';
+  try { pref = ((JSON.parse(localStorage.getItem('ledger.v1') || 'null') || {}).settings || {}).theme || 'auto'; } catch (e) {}
+  function apply(p){
+    pref = p || 'auto';
+    var light = pref === 'light' || (pref === 'auto' && !!(mq && mq.matches));
+    var root = document.documentElement;
+    root.setAttribute('data-theme', light ? 'light' : 'dark');
+    var tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute('content', light ? '#FFFFFF' : '#0E0E0D');
+    var sb = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]'); if (sb) sb.setAttribute('content', light ? 'default' : 'black-translucent');
+  }
+  window.applyTheme = apply;
+  apply(pref);
+  if (mq) { var on = function(){ if (pref === 'auto') apply('auto'); }; if (mq.addEventListener) mq.addEventListener('change', on); else if (mq.addListener) mq.addListener(on); }
+})();
+</script>
 <style>
-/* Layout: one narrow column; summary on top, 7-day bars, day-grouped list; tab bar + gold add button fixed at the bottom; entry sheet slides up with its own keypad. Single dark look by design. System fonts only, so it opens offline. */
+/* Layout: one narrow column; summary on top, 7-day bars, day-grouped list; tab bar + gold add button fixed at the bottom; entry sheet slides up with its own keypad. Dark champagne-gold look by default, plus a warm light variant ([data-theme=light]). System fonts only, so it opens offline. */
 :root{
   --bg:#0E0E0D;--surface:#171715;--surface-2:#201F1C;--line:#2A2925;
   --fg:#EDEAE3;--mute:#8E8A80;--faint:#5F5C55;
-  --gold:#C9A96E;--gold-soft:rgba(201,169,110,.13);--on-gold:#17130B;
-  --danger:#E07468;--income:#9DBFA5;
+  --gold:#C9A96E;--gold-text:#C9A96E;--gold-soft:rgba(201,169,110,.13);--on-gold:#17130B;--gold-press:#B89859;
+  --danger:#E07468;--on-danger:#1B0D0B;--income:#9DBFA5;
+  --tabbar:rgba(14,14,13,.94);--scrim:rgba(0,0,0,.55);
   --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Helvetica Neue",sans-serif;
   color-scheme:dark;
+}
+:root[data-theme=light]{
+  --bg:#FFFFFF;--surface:#F6F5F2;--surface-2:#ECEAE5;--line:#EFEDE8;
+  --fg:#151515;--mute:#76736C;--faint:#A3A098;
+  --gold:#C9A96E;--gold-text:#A0814A;--gold-soft:rgba(201,169,110,.16);--on-gold:#17130B;--gold-press:#B89859;
+  --danger:#C0483C;--on-danger:#FFFFFF;--income:#4E8A62;
+  --tabbar:rgba(255,255,255,.94);--scrim:rgba(20,20,20,.35);
+  color-scheme:light;
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--fg)}
@@ -55,12 +84,12 @@ button:focus-visible,input:focus-visible{outline:1.5px solid var(--gold);outline
 .bar i{display:block;width:100%;max-width:26px;background:var(--surface-2);border-radius:3px;min-height:3px;transition:height .4s}
 .bar.on i{background:var(--gold)}
 .bar span{font-size:11px;color:var(--faint)}
-.bar.on span{color:var(--gold)}
+.bar.on span{color:var(--gold-text)}
 .section-h{display:flex;justify-content:space-between;align-items:baseline;margin:30px 0 4px;font-size:13px;color:var(--mute)}
 .day{margin-top:22px}
 .day-h{display:flex;justify-content:space-between;font-size:12px;color:var(--faint);padding-bottom:6px;border-bottom:1px solid var(--line)}
 .row{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
-.row-del{position:absolute;inset:2px 0 2px auto;width:88px;background:var(--danger);color:#1B0D0B;font-size:14px;font-weight:500}
+.row-del{position:absolute;inset:2px 0 2px auto;width:88px;background:var(--danger);color:var(--on-danger);font-size:14px;font-weight:500}
 .row-main{position:relative;display:flex;align-items:center;gap:12px;padding:13px 0;background:var(--bg);touch-action:pan-y;transition:transform .22s;cursor:pointer;user-select:none;-webkit-user-select:none}
 .row-main.drag{transition:none}
 .dot{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:12px;color:var(--mute)}
@@ -71,7 +100,7 @@ button:focus-visible,input:focus-visible{outline:1.5px solid var(--gold);outline
 .row-amt.in{color:var(--income)}
 .empty{padding:48px 0;text-align:center;color:var(--mute)}
 .empty p{margin:6px 0 0;font-size:13px;color:var(--faint)}
-.note{margin-top:14px;font-size:12px;color:var(--gold);background:var(--gold-soft);padding:8px 12px;border-radius:8px}
+.note{margin-top:14px;font-size:12px;color:var(--gold-text);background:var(--gold-soft);padding:8px 12px;border-radius:8px}
 .mnav{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
 .mnav button{width:40px;height:40px;border-radius:50%;color:var(--mute);font-size:20px}
 .mnav button:hover{background:var(--surface)}
@@ -95,13 +124,13 @@ button:focus-visible,input:focus-visible{outline:1.5px solid var(--gold);outline
 .btns{display:flex;gap:10px;flex-wrap:wrap}
 .btn{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);font-size:14px}
 .btn:hover{border-color:var(--faint)}
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(14,14,13,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--tabbar);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 .tabbar-in{max-width:520px;margin:0 auto;display:grid;grid-template-columns:1fr 84px 1fr;height:56px;align-items:center}
 .tab{height:100%;font-size:14px;color:var(--faint)}
 .tab.on{color:var(--fg)}
 .fab{justify-self:center;width:56px;height:56px;border-radius:50%;background:var(--gold);color:var(--on-gold);font-size:30px;font-weight:300;line-height:1;transform:translateY(-16px);display:grid;place-items:center}
 .fab:active{transform:translateY(-16px) scale(.95)}
-.scrim{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.55)}
+.scrim{position:fixed;inset:0;z-index:30;background:var(--scrim)}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:31;max-width:520px;margin:0 auto;background:var(--surface);border-radius:20px 20px 0 0;padding:10px max(16px,env(safe-area-inset-left,0px)) calc(14px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-right,0px));transform:translateY(105%);visibility:hidden;transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s .3s}
 .sheet.open{transform:none;visibility:visible;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 .grip{width:36px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 10px}
@@ -114,7 +143,7 @@ button:focus-visible,input:focus-visible{outline:1.5px solid var(--gold);outline
 .err-msg.hint{color:var(--mute);font-size:13px}
 .cats{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .chip{padding:7px 13px;border-radius:999px;border:1px solid var(--line);font-size:14px;color:var(--mute)}
-.chip.on{border-color:var(--gold);color:var(--gold);background:var(--gold-soft)}
+.chip.on{border-color:var(--gold);color:var(--gold-text);background:var(--gold-soft)}
 .meta{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:12px}
 .meta input{background:var(--bg);border:1px solid var(--line);border-radius:10px;height:42px;padding:0 12px;font-size:16px;outline:0;min-width:0}
 .meta input:focus{border-color:var(--faint)}
@@ -123,14 +152,14 @@ button:focus-visible,input:focus-visible{outline:1.5px solid var(--gold);outline
 .key{height:52px;border-radius:12px;background:var(--surface-2);font-size:22px;font-weight:300}
 .key:active{background:var(--line)}
 .key.fn{font-size:15px;color:var(--mute)}
-.key.op{font-size:24px;color:var(--gold)}
+.key.op{font-size:24px;color:var(--gold-text)}
 .key.save{background:var(--gold);color:var(--on-gold);font-size:16px;font-weight:500}
 .key.save.eq{font-size:26px;font-weight:400}
-.key.save:active{background:#B89859}
+.key.save:active{background:var(--gold-press)}
 .sheet-del{display:block;margin:12px auto 0;font-size:13px;color:var(--danger);padding:6px 10px}
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:40;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-size:14px;display:flex;gap:14px;align-items:center;white-space:nowrap;max-width:calc(100vw - 32px)}
 .toast span{overflow:hidden;text-overflow:ellipsis}
-.toast button{color:var(--gold)}
+.toast button{color:var(--gold-text)}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .shake{animation:shake .25s}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -181,6 +210,14 @@ button:focus-visible,input:focus-visible{outline:1.5px solid var(--gold);outline
         <button data-lang="auto" data-i18n="langAuto">跟随系统</button>
         <button data-lang="zh">中文</button>
         <button data-lang="en">English</button>
+      </div>
+    </div>
+    <div class="group">
+      <h3 data-i18n="theme">外观</h3>
+      <div class="seg" id="themeSeg">
+        <button data-theme-pick="auto" data-i18n="langAuto">跟随系统</button>
+        <button data-theme-pick="dark" data-i18n="themeDark">深色</button>
+        <button data-theme-pick="light" data-i18n="themeLight">浅色</button>
       </div>
     </div>
     <div class="group">
@@ -251,7 +288,7 @@ const I18N = {
     out:'支出', in:'收入', note:'备注（可选）', save:'记下', saveEdit:'保存', delEntry:'删除这笔', del:'删除',
     deleted:'已删除', undo:'撤销', saved:'已记下', updated:'已更新', needAmt:'先输入金额', needPositive:'结果要大于 0',
     saveFail:'没保存上，手机存储可能已满。', byCat:'分类占比', noData:'这个月没有支出。', monthEmpty:'最近 30 天没有记录。',
-    lang:'语言', langAuto:'跟随系统', monthlyBudget:'每月预算', budgetHint:'设为 0 表示不设预算。',
+    lang:'语言', langAuto:'跟随系统', theme:'外观', themeDark:'深色', themeLight:'浅色', monthlyBudget:'每月预算', budgetHint:'设为 0 表示不设预算。',
     backup:'备份', export:'导出 CSV', import:'导入 CSV',
     backupB:'导出会把全部记录存成表格文件，可以存到"文件"App 或发给自己。换手机时，在新手机上导入这个文件就能恢复记录。',
     lastBackup:'上次导出：{d}', neverBackup:'还没有导出过。',
@@ -269,7 +306,7 @@ const I18N = {
     out:'Expense', in:'Income', note:'Note (optional)', save:'Save', saveEdit:'Save', delEntry:'Delete entry', del:'Delete',
     deleted:'Deleted', undo:'Undo', saved:'Saved', updated:'Updated', needAmt:'Enter an amount first', needPositive:'The total must be more than 0',
     saveFail:'Couldn’t save. Your phone’s storage may be full.', byCat:'By category', noData:'No spending this month.', monthEmpty:'No entries in the last 30 days.',
-    lang:'Language', langAuto:'System', monthlyBudget:'Monthly budget', budgetHint:'Set to 0 for no budget.',
+    lang:'Language', langAuto:'System', theme:'Appearance', themeDark:'Dark', themeLight:'Light', monthlyBudget:'Monthly budget', budgetHint:'Set to 0 for no budget.',
     backup:'Backup', export:'Export CSV', import:'Import CSV',
     backupB:'Export saves every entry as a spreadsheet file you can keep in Files or send to yourself. On a new phone, import that file to get your entries back.',
     lastBackup:'Last export: {d}', neverBackup:'Not exported yet.',
@@ -303,7 +340,7 @@ const parseD = k => { const [y,m,d] = k.split('-').map(Number); return new Date(
 const money = c => (Math.abs(c)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const newId = () => 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
 
-const S = { entries:[], settings:{ budget:500000, lang:'auto', lastExport:null }, view:'home', prevView:'home', statsMonth:null };
+const S = { entries:[], settings:{ budget:500000, lang:'auto', theme:'auto', lastExport:null }, view:'home', prevView:'home', statsMonth:null };
 let lang = 'zh';
 
 function t(k){ const v = I18N[lang][k]; return v === undefined ? I18N.zh[k] : v; }
@@ -423,6 +460,7 @@ function renderStats(){
 }
 function renderSettings(){
   document.querySelectorAll('#langSeg button').forEach(b => b.classList.toggle('on', b.dataset.lang === (S.settings.lang||'auto')));
+  document.querySelectorAll('#themeSeg button').forEach(b => b.classList.toggle('on', b.dataset.themePick === (S.settings.theme||'auto')));
   const bi = $('#budgetInput'); if (document.activeElement !== bi) bi.value = Math.round((S.settings.budget||0)/100);
   $('#countText').textContent = t('records').replace('{n}', S.entries.length);
   $('#lastBackup').textContent = S.settings.lastExport ? t('lastBackup').replace('{d}', S.settings.lastExport) : t('neverBackup');
@@ -618,6 +656,10 @@ function shiftMonth(n){
 }
 $('#mPrev').addEventListener('click', () => shiftMonth(-1));
 $('#mNext').addEventListener('click', () => shiftMonth(1));
+$('#themeSeg').addEventListener('click', e => {
+  const b = e.target.closest('[data-theme-pick]'); if (!b) return;
+  S.settings.theme = b.dataset.themePick; window.applyTheme && window.applyTheme(S.settings.theme); persist(); renderSettings();
+});
 $('#langSeg').addEventListener('click', e => {
   const b = e.target.closest('[data-lang]'); if (!b) return;
   S.settings.lang = b.dataset.lang; resolveLang(); applyI18n(); render(); persist();
