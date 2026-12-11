@@ -110,7 +110,36 @@ button:focus-visible,input:focus-visible{outline:1.5px solid var(--gold);outline
 .tot:first-child{grid-column:1 / -1}
 .tot .v{font-size:19px;font-weight:300;margin-top:4px;overflow-wrap:anywhere}
 .tot:first-child .v{font-size:28px}
-.cat{display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:12px;padding:10px 0}
+.cat{display:grid;grid-template-columns:76px 1fr auto;align-items:center;gap:12px;padding:10px 0;width:100%;text-align:left}
+.cat>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button.cat{padding:12px 0}
+button.cat:active{background:var(--surface)}
+.cat .go{color:var(--faint);margin-left:8px}
+.item{padding:11px 0;border-bottom:1px solid var(--line)}
+.item-h{display:flex;justify-content:space-between;gap:12px;margin-bottom:8px}
+.item-h>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item small{font-size:12px;color:var(--faint);margin-left:8px}
+.hist{padding:14px 0;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center}
+.hist-b{flex:1;min-width:0;overflow-wrap:anywhere}
+.hist-t{font-size:12px;color:var(--faint)}
+.hist-t b{font-weight:500;color:var(--gold-text);margin-right:8px}
+.hist-t b.del{color:var(--danger)}
+.hist-c{font-size:13px;color:var(--mute)}
+.hist-c s{color:var(--faint)}
+.mini{flex:none;font-size:13px;padding:8px 13px;border-radius:8px;border:1px solid var(--line);color:var(--gold-text);white-space:nowrap}
+.mini.del{color:var(--danger)}
+.done{flex:none;font-size:13px;color:var(--faint)}
+.chip.gear{display:inline-flex;align-items:center;padding:7px 12px}
+.scrim.over{z-index:32}
+.sheet.over{z-index:33;max-height:86%;overflow-y:auto;overscroll-behavior:contain}
+.catadd{display:flex;gap:8px;margin-top:14px}
+.catadd input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:10px;height:44px;padding:0 12px;font-size:16px;outline:0}
+.catadd input:focus{border-color:var(--faint)}
+.catadd button{height:44px;padding:0 18px;border-radius:10px;background:var(--gold);color:var(--on-gold);font-size:14px;font-weight:500;white-space:nowrap}
+.catrow{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:50px;border-bottom:1px solid var(--line)}
+.catrow>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.catrow .fixed{font-size:12px;color:var(--faint)}
+.catrow.off>span:first-child{color:var(--faint)}
 .cat .track{height:6px}
 .cat .pct{font-size:12px;color:var(--faint);margin-left:8px}
 .group{margin-top:28px}
@@ -141,7 +170,7 @@ button:focus-visible,input:focus-visible{outline:1.5px solid var(--gold);outline
 .amount.err{color:var(--danger)}
 .err-msg{text-align:right;font-size:12px;color:var(--danger);min-height:16px;padding-right:4px}
 .err-msg.hint{color:var(--mute);font-size:13px}
-.cats{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.cats{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;max-height:132px;overflow-y:auto}
 .chip{padding:7px 13px;border-radius:999px;border:1px solid var(--line);font-size:14px;color:var(--mute)}
 .chip.on{border-color:var(--gold);color:var(--gold-text);background:var(--gold-soft)}
 .meta{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:12px}
@@ -202,6 +231,21 @@ button:focus-visible,input:focus-visible{outline:1.5px solid var(--gold);outline
     <div id="statsList"></div>
   </section>
 
+  <section id="v-cat" hidden>
+    <div class="top"><button class="link" style="padding-left:0" data-go="back">‹ <span data-i18n="stats">统计</span></button><span class="label" id="cMonth"></span></div>
+    <div class="label" id="cName" style="margin-top:8px"></div>
+    <div class="hero" id="cTotal"></div>
+    <div class="sub"><span id="cInfo"></span></div>
+    <div id="cItems"></div>
+    <div id="cList"></div>
+  </section>
+
+  <section id="v-history" hidden>
+    <div class="top"><button class="link" style="padding-left:0" data-go="back">‹ <span data-i18n="settings">设置</span></button><span class="label" data-i18n="history">编辑历史</span></div>
+    <p class="label" data-i18n="historyB" style="margin:10px 0 0"></p>
+    <div id="histList"></div>
+  </section>
+
   <section id="v-settings" hidden>
     <div class="top"><button class="link" style="padding-left:0" data-go="back">‹ <span data-i18n="back">返回</span></button><span></span></div>
     <div class="group">
@@ -224,6 +268,15 @@ button:focus-visible,input:focus-visible{outline:1.5px solid var(--gold);outline
       <h3 data-i18n="monthlyBudget">每月预算</h3>
       <label class="field"><span style="color:var(--mute)">RM</span><input id="budgetInput" type="number" inputmode="decimal" min="0" step="100"></label>
       <p data-i18n="budgetHint"></p>
+    </div>
+    <div class="group">
+      <h3 data-i18n="category">分类</h3>
+      <button class="btn" id="catMgrBtn" data-i18n="manageCats">管理分类</button>
+    </div>
+    <div class="group">
+      <h3 data-i18n="history">编辑历史</h3>
+      <button class="btn" id="histBtn"></button>
+      <p data-i18n="historyB"></p>
     </div>
     <div class="group">
       <h3 data-i18n="backup">备份</h3>
@@ -277,6 +330,24 @@ button:focus-visible,input:focus-visible{outline:1.5px solid var(--gold);outline
   <button class="sheet-del" id="sheetDel" hidden data-i18n="delEntry">删除这笔</button>
 </section>
 
+<div class="scrim over" id="scrim2" hidden></div>
+<section class="sheet over" id="catSheet" role="dialog" aria-modal="true" aria-label="Categories">
+  <div class="grip"></div>
+  <div class="sheet-h">
+    <div class="seg" id="mgrSeg">
+      <button data-type="out" data-i18n="out">支出</button>
+      <button data-type="in" data-i18n="in">收入</button>
+    </div>
+    <button class="link" id="mgrClose" data-i18n="done">完成</button>
+  </div>
+  <form class="catadd" id="catForm">
+    <input id="catIn" type="text" maxlength="12" autocomplete="off" enterkeyhint="done" data-i18n-ph="newCat">
+    <button type="submit" data-i18n="add">添加</button>
+  </form>
+  <div class="err-msg" id="catErr" style="text-align:left;padding-top:4px"></div>
+  <div id="mgrList"></div>
+</section>
+
 <div class="toast" id="toast" hidden></div>
 
 <script>
@@ -296,6 +367,11 @@ const I18N = {
     imported:'已导入 {n} 笔', importedDup:'已导入 {n} 笔，跳过 {d} 笔重复', importNone:'文件里没有可导入的记录。', importFail:'这个文件读不了，请选导出的 CSV 文件。',
     storage:'数据保存', storeLocal:'记录只保存在这台手机上，不需要联网。请定期导出备份，删除主屏幕上的 App 或清除浏览器数据会丢失记录。', records:'共 {n} 笔记录',
     offline:'离线中，记录照常保存在手机上。',
+    category:'分类', manageCats:'管理分类', newCat:'新分类名称', add:'添加', done:'完成', remove:'删除', restore:'恢复', keep:'固定',
+    removedCats:'已删除的分类', catNote:'删除分类不会删除记录，以前的账还会显示原来的分类名。', catDup:'已经有这个分类了', catEmpty:'先输入分类名称', catAdded:'已添加分类',
+    spentOn:'花在哪里', noNote:'没有备注', times:'{n} 笔', ofOut:'占当月支出 {p}%', catNone:'这个月没有这个分类的支出。',
+    history:'编辑历史', historyB:'修改和删除的记录会保留 24 小时，可以还原。', historyBtn:'查看历史（{n}）', historyNone:'过去 24 小时没有修改或删除。',
+    edited:'已修改', removed:'已删除', revert:'还原', reverted:'已还原', fAmt:'金额', fCat:'分类', fNote:'备注', fDate:'日期', fType:'类型', blank:'空',
     wk:['日','一','二','三','四','五','六'], wkFull:['周日','周一','周二','周三','周四','周五','周六'],
     cats:{food:'餐饮',transport:'交通',shopping:'购物',daily:'日用',fun:'娱乐',housing:'住房',health:'医疗',other:'其他',salary:'工资',bonus:'奖金',invest:'理财',otherIn:'其他'}
   },
@@ -314,6 +390,11 @@ const I18N = {
     imported:'Imported {n}', importedDup:'Imported {n}, skipped {d} duplicates', importNone:'No entries found in that file.', importFail:'Can’t read that file. Pick a CSV exported from this app.',
     storage:'Storage', storeLocal:'Entries live only on this phone and work without internet. Export a backup now and then: removing the app from your Home Screen or clearing browser data deletes them.', records:'{n} entries',
     offline:'You’re offline. Entries still save on this phone.',
+    category:'Categories', manageCats:'Manage categories', newCat:'New category name', add:'Add', done:'Done', remove:'Delete', restore:'Restore', keep:'Fixed',
+    removedCats:'Deleted categories', catNote:'Deleting a category keeps its entries. Past entries still show the old name.', catDup:'That category already exists', catEmpty:'Enter a category name first', catAdded:'Category added',
+    spentOn:'Where it went', noNote:'No note', times:'{n} entries', ofOut:'{p}% of this month’s spending', catNone:'No spending in this category this month.',
+    history:'Edit history', historyB:'Edits and deletions are kept for 24 hours and can be restored.', historyBtn:'View history ({n})', historyNone:'No edits or deletions in the last 24 hours.',
+    edited:'Edited', removed:'Deleted', revert:'Restore', reverted:'Restored', fAmt:'Amount', fCat:'Category', fNote:'Note', fDate:'Date', fType:'Type', blank:'empty',
     wk:['S','M','T','W','T','F','S'], wkFull:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],
     cats:{food:'Food',transport:'Transport',shopping:'Shopping',daily:'Daily',fun:'Fun',housing:'Housing',health:'Health',other:'Other',salary:'Salary',bonus:'Bonus',invest:'Investing',otherIn:'Other'}
   }
@@ -340,11 +421,31 @@ const parseD = k => { const [y,m,d] = k.split('-').map(Number); return new Date(
 const money = c => (Math.abs(c)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const newId = () => 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
 
-const S = { entries:[], settings:{ budget:500000, lang:'auto', theme:'auto', lastExport:null }, view:'home', prevView:'home', statsMonth:null };
+const S = { entries:[], settings:{ budget:500000, lang:'auto', theme:'auto', lastExport:null, cats:{ out:[], in:[] }, hiddenCats:[] }, log:[], catView:null, view:'home', prevView:'home', statsMonth:null };
 let lang = 'zh';
 
 function t(k){ const v = I18N[lang][k]; return v === undefined ? I18N.zh[k] : v; }
-function catName(c){ return t('cats')[c] || c; }
+function catName(c){
+  const own = [...S.settings.cats.out, ...S.settings.cats.in].find(x => x.id === c);
+  return own ? own.name : t('cats')[c] || c;
+}
+/* Categories: built-ins plus settings.cats (the user's own). A deleted one goes into
+   settings.hiddenCats, so old entries keep their name. The "other" ones cannot be deleted. */
+const FALLBACK = { out:'other', in:'otherIn' };
+function allCats(type){
+  return [...CATS[type].filter(c => c !== FALLBACK[type]), ...S.settings.cats[type].map(x => x.id), FALLBACK[type]];
+}
+function activeCats(type){ return allCats(type).filter(c => !S.settings.hiddenCats.includes(c)); }
+function findCat(name, type){
+  const n = name.trim().toLowerCase();
+  for (const c of CATS[type]) if (I18N.zh.cats[c].toLowerCase() === n || I18N.en.cats[c].toLowerCase() === n) return c;
+  const own = S.settings.cats[type].find(x => x.name.toLowerCase() === n);
+  return own ? own.id : null;
+}
+function newCat(name, type){
+  const c = { id:'c' + newId(), name };
+  S.settings.cats[type].push(c); return c.id;
+}
 function resolveLang(){
   const p = S.settings.lang || 'auto';
   lang = p === 'auto' ? ((navigator.language||'en').toLowerCase().startsWith('zh') ? 'zh' : 'en') : p;
@@ -368,34 +469,47 @@ const sortDesc = list => list.slice().sort((a,b) => a.date === b.date ? (b.ts||0
 
 /* ---------- storage (this phone only) ---------- */
 function load(){
-  try { const r = JSON.parse(localStorage.getItem(LS) || 'null'); if (r) { S.entries = r.entries || []; Object.assign(S.settings, r.settings || {}); } } catch {}
+  try { const r = JSON.parse(localStorage.getItem(LS) || 'null'); if (r) { S.entries = r.entries || []; Object.assign(S.settings, r.settings || {}); if (Array.isArray(r.log)) S.log = r.log; } } catch {}
+  const c = S.settings.cats || {};
+  S.settings.cats = { out:Array.isArray(c.out) ? c.out : [], in:Array.isArray(c.in) ? c.in : [] };
+  if (!Array.isArray(S.settings.hiddenCats)) S.settings.hiddenCats = [];
+  pruneLog();
+}
+/* Edit history: {at, act:'edit'|'del', before, after?}, newest first, kept for 24 hours. */
+const DAY_MS = 24 * 60 * 60 * 1000;
+function pruneLog(){ const now = Date.now(); S.log = S.log.filter(x => x && x.before && now - x.at < DAY_MS); }
+const sameEntry = (a, b) => !!a && !!b && ['type','cents','cat','date'].every(k => a[k] === b[k]) && (a.note||'') === (b.note||'');
+function logChange(act, before, after){
+  pruneLog();
+  S.log.unshift({ at:Date.now(), act, before:{ ...before }, ...(after ? { after:{ ...after } } : {}) });
 }
 function persist(){
-  try { localStorage.setItem(LS, JSON.stringify({ entries:S.entries, settings:S.settings })); return true; }
+  try { localStorage.setItem(LS, JSON.stringify({ entries:S.entries, settings:S.settings, log:S.log })); return true; }
   catch { toast(t('saveFail')); return false; }
 }
 function putEntry(e, msg){
   const i = S.entries.findIndex(x => x.id === e.id);
-  if (i >= 0) S.entries[i] = e; else S.entries.push(e);
+  if (i >= 0) { if (!sameEntry(S.entries[i], e)) logChange('edit', S.entries[i], e); S.entries[i] = e; }
+  else S.entries.push(e);
   render(); if (persist() && msg) toast(msg);
 }
 function removeEntry(id){
   const e = S.entries.find(x => x.id === id); if (!e) return;
-  S.entries = S.entries.filter(x => x.id !== id); render();
+  S.entries = S.entries.filter(x => x.id !== id); logChange('del', e); render();
   if (persist()) toast(t('deleted'), { label:t('undo'), fn:() => putEntry(e) });
 }
 function showNote(msg){ const n = $('#note'); n.textContent = msg; n.hidden = !msg; }
 
 /* ---------- rendering ---------- */
-function setHero(cents){
+function setHero(cents, sel = '#heroNum'){
   const [i, d] = money(cents).split('.');
-  $('#heroNum').innerHTML = `<span class="cur">RM</span><span class="int">${i}</span><span class="dec">.${d}</span>`;
+  $(sel).innerHTML = `<span class="cur">RM</span><span class="int">${i}</span><span class="dec">.${d}</span>`;
 }
 function rowHTML(e){
   const name = catName(e.cat), title = e.note ? esc(e.note) : esc(name);
   const sign = e.type === 'in' ? '+' : '-';
   return `<div class="row" data-id="${esc(e.id)}"><button class="row-del" tabindex="-1">${esc(t('del'))}</button>
-    <div class="row-main" tabindex="0"><span class="dot">${esc(name.slice(0, lang==='zh'?1:2))}</span>
+    <div class="row-main" tabindex="0"><span class="dot">${esc(Array.from(name).slice(0, /^[\x00-\x7f]/.test(name) ? 2 : 1).join(''))}</span>
     <div class="row-text"><div class="row-title">${title}</div>${e.note ? `<div class="row-sub">${esc(name)}</div>` : ''}</div>
     <div class="row-amt ${e.type==='in'?'in':''}">${sign}${money(e.cents)}</div></div></div>`;
 }
@@ -454,11 +568,51 @@ function renderStats(){
   const byCat = {}; month.filter(e => e.type === 'out').forEach(e => { byCat[e.cat] = (byCat[e.cat]||0) + e.cents; });
   const rows = Object.entries(byCat).sort((a,b) => b[1] - a[1]);
   const top = rows.length ? rows[0][1] : 1;
-  $('#catList').innerHTML = rows.length ? rows.map(([c, v]) => `<div class="cat"><span>${esc(catName(c))}</span><div class="track"><i style="width:${v/top*100}%"></i></div><span>${money(v)}<span class="pct">${Math.round(v/out*100)}%</span></span></div>`).join('')
+  $('#catList').innerHTML = rows.length ? rows.map(([c, v]) => `<button class="cat" data-cat-open="${esc(c)}"><span>${esc(catName(c))}</span><span class="track"><i style="width:${v/top*100}%"></i></span><span>${money(v)}<span class="pct">${Math.round(v/out*100)}%</span><span class="go" aria-hidden="true">›</span></span></button>`).join('')
     : `<div class="empty" style="padding:24px 0"><p>${esc(t('noData'))}</p></div>`;
   $('#statsList').innerHTML = month.length ? listHTML(month) : '';
 }
+/* One category in the month picked on the stats page: totals per note, then every entry. */
+function renderCat(){
+  const [y, m] = S.statsMonth.split('-').map(Number);
+  const month = S.entries.filter(e => e.date.startsWith(S.statsMonth) && e.type === 'out');
+  const list = month.filter(e => e.cat === S.catView), total = sumOf(list, 'out'), all = sumOf(month, 'out');
+  $('#cMonth').textContent = monthLabel(y, m-1);
+  $('#cName').textContent = catName(S.catView);
+  setHero(total, '#cTotal');
+  $('#cInfo').textContent = t('times').replace('{n}', list.length) + (all ? ' · ' + t('ofOut').replace('{p}', Math.round(total/all*100)) : '');
+  const items = new Map();
+  list.forEach(e => {
+    const name = (e.note||'').trim(), k = name.toLowerCase();
+    const it = items.get(k) || { name, n:0, v:0 }; it.n++; it.v += e.cents; items.set(k, it);
+  });
+  const rows = [...items.values()].sort((a,b) => b.v - a.v);
+  $('#cItems').innerHTML = rows.length ? `<div class="section-h"><span>${esc(t('spentOn'))}</span></div>` + rows.map(r => `<div class="item"><div class="item-h"><span>${esc(r.name || t('noNote'))}${r.n > 1 ? `<small>${esc(t('times').replace('{n}', r.n))}</small>` : ''}</span><span>${money(r.v)}<small>${Math.round(r.v/total*100)}%</small></span></div><div class="track"><i style="width:${r.v/rows[0].v*100}%"></i></div></div>`).join('') : '';
+  $('#cList').innerHTML = list.length ? `<div class="section-h"><span>${esc(t('home'))}</span></div>` + listHTML(list) : `<div class="empty"><p>${esc(t('catNone'))}</p></div>`;
+}
+function fieldText(e, k){
+  if (k === 'cents') return 'RM' + money(e.cents);
+  if (k === 'cat') return catName(e.cat);
+  if (k === 'type') return t(e.type);
+  return k === 'note' ? (e.note || t('blank')) : e.date;
+}
+function renderHistory(){
+  pruneLog();
+  const labels = { cents:'fAmt', type:'fType', cat:'fCat', note:'fNote', date:'fDate' };
+  $('#histList').innerHTML = S.log.length ? S.log.map((x, i) => {
+    const b = x.before, at = new Date(x.at), now = S.entries.find(e => e.id === b.id);
+    const isBack = x.act === 'del' ? !!now : sameEntry(now, b);
+    const detail = x.act === 'del'
+      ? `<div class="hist-c">${esc(catName(b.cat))} · ${esc(b.date)}</div>`
+      : Object.keys(labels).filter(k => (b[k]||'') !== (x.after[k]||'')).map(k => `<div class="hist-c">${esc(t(labels[k]))}　<s>${esc(fieldText(b, k))}</s> → ${esc(fieldText(x.after, k))}</div>`).join('');
+    return `<div class="hist"><div class="hist-b"><div class="hist-t"><b class="${x.act}">${esc(t(x.act === 'del' ? 'removed' : 'edited'))}</b>${esc(dayLabel(dkey(at)))} ${pad(at.getHours())}:${pad(at.getMinutes())}</div>
+      <div>${esc(b.note || catName(b.cat))} · ${b.type === 'in' ? '+' : '-'}${money(b.cents)}</div>${detail}</div>
+      ${isBack ? `<span class="done">${esc(t('reverted'))}</span>` : `<button class="mini" data-revert="${i}">${esc(t('revert'))}</button>`}</div>`;
+  }).join('') : `<div class="empty"><p>${esc(t('historyNone'))}</p></div>`;
+}
 function renderSettings(){
+  pruneLog();
+  $('#histBtn').textContent = t('historyBtn').replace('{n}', S.log.length);
   document.querySelectorAll('#langSeg button').forEach(b => b.classList.toggle('on', b.dataset.lang === (S.settings.lang||'auto')));
   document.querySelectorAll('#themeSeg button').forEach(b => b.classList.toggle('on', b.dataset.themePick === (S.settings.theme||'auto')));
   const bi = $('#budgetInput'); if (document.activeElement !== bi) bi.value = Math.round((S.settings.budget||0)/100);
@@ -466,14 +620,16 @@ function renderSettings(){
   $('#lastBackup').textContent = S.settings.lastExport ? t('lastBackup').replace('{d}', S.settings.lastExport) : t('neverBackup');
 }
 function render(){
-  ['home','stats','settings'].forEach(v => { $('#v-' + v).hidden = S.view !== v; });
-  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.go === S.view));
-  if (S.view === 'home') renderHome(); else if (S.view === 'stats') renderStats(); else renderSettings();
+  ['home','stats','settings','cat','history'].forEach(v => { $('#v-' + v).hidden = S.view !== v; });
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.go === (S.view === 'cat' ? 'stats' : S.view)));
+  ({ home:renderHome, stats:renderStats, settings:renderSettings, cat:renderCat, history:renderHistory })[S.view]();
 }
 function go(v){
-  if (v === 'back') v = S.prevView || 'home';
+  const from = S.view;
+  if (v === 'cat') S.statsY = window.scrollY;
+  if (v === 'back') v = from === 'cat' ? 'stats' : from === 'history' ? 'settings' : S.prevView || 'home';
   else if (v === 'settings' && S.view !== 'settings') S.prevView = S.view;
-  S.view = v; render(); window.scrollTo(0, 0);
+  S.view = v; render(); window.scrollTo(0, from === 'cat' && v === 'stats' ? S.statsY || 0 : 0);
 }
 
 /* ---------- list interactions: tap to edit, swipe left to delete ---------- */
@@ -520,6 +676,9 @@ document.addEventListener('click', e => {
   }
   const bar = e.target.closest('[data-bar]');
   if (bar) { const i = Number(bar.dataset.bar); S.barSel = (S.barSel ?? 6) === i ? 6 : i; renderHome(); return; }
+  const co = e.target.closest('[data-cat-open]'); if (co) { S.catView = co.dataset.catOpen; go('cat'); return; }
+  const rv = e.target.closest('[data-revert]');
+  if (rv) { const x = S.log[Number(rv.dataset.revert)]; if (x) putEntry({ ...x.before }, t('reverted')); return; }
   const g = e.target.closest('[data-go]'); if (g) { go(g.dataset.go); return; }
   if (!e.target.closest('.row')) closeAllRows();
 });
@@ -531,7 +690,7 @@ document.addEventListener('keydown', e => {
 /* ---------- entry sheet ---------- */
 const F = { open:false, id:null, type:'out', amt:'0', cat:'food', catTouched:false, ts:0 };
 function openSheet(entry){
-  if (entry) Object.assign(F, { id:entry.id, type:entry.type, amt:fmtInput(entry.cents), cat:entry.cat, catTouched:true, ts:entry.ts||Date.now() });
+  if (entry) Object.assign(F, { id:entry.id, type:entry.type, amt:fmtInput(entry.cents), cat:entry.cat, catKeep:entry.cat, catTouched:true, ts:entry.ts||Date.now() });
   else Object.assign(F, { id:null, type:'out', amt:'0', cat:'food', catTouched:false, ts:0 });
   $('#noteIn').value = entry ? (entry.note || '') : '';
   $('#dateIn').value = entry ? entry.date : dkey(new Date());
@@ -574,7 +733,10 @@ function renderSheet(){
     const r = evalExpr(F.amt);
     setAmtMsg(hasOp(F.amt) ? '= ' + (r < 0 ? '-RM' : 'RM') + money(r) : '', false);
   }
-  $('#cats').innerHTML = CATS[F.type].map(c => `<button class="chip ${c===F.cat?'on':''}" data-cat="${c}">${esc(catName(c))}</button>`).join('');
+  const list = activeCats(F.type);
+  if (!list.includes(F.cat)) { if (F.id && F.catKeep === F.cat) list.push(F.cat); else F.cat = list[0]; }
+  $('#cats').innerHTML = list.map(c => `<button class="chip ${c===F.cat?'on':''}" data-cat="${esc(c)}">${esc(catName(c))}</button>`).join('')
+    + `<button class="chip gear" id="gearBtn" aria-label="${esc(t('manageCats'))}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>`;
   const sk = $('#saveKey'), eq = hasOp(F.amt);
   sk.textContent = eq ? '=' : (F.id ? t('saveEdit') : t('save'));
   sk.classList.toggle('eq', eq);
@@ -613,7 +775,10 @@ function shakeAmt(msg){
 }
 function guessCat(text){
   const s = text.toLowerCase(); if (!s) return null;
-  for (const c of CATS[F.type]) if ((KEYWORDS[c]||[]).some(w => s.includes(w))) return c;
+  const list = activeCats(F.type);
+  const own = S.settings.cats[F.type].find(x => list.includes(x.id) && s.includes(x.name.toLowerCase()));
+  if (own) return own.id;
+  for (const c of list) if ((KEYWORDS[c]||[]).some(w => s.includes(w))) return c;
   return null;
 }
 function submit(){
@@ -632,13 +797,14 @@ $('#sheetClose').addEventListener('click', closeSheet);
 $('#keypad').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) press(b.dataset.k); });
 $('#typeSeg').addEventListener('click', e => {
   const b = e.target.closest('[data-type]'); if (!b || b.dataset.type === F.type) return;
-  F.type = b.dataset.type; F.cat = guessCat($('#noteIn').value) || CATS[F.type][0]; F.catTouched = false; renderSheet();
+  F.type = b.dataset.type; F.cat = guessCat($('#noteIn').value) || activeCats(F.type)[0]; F.catTouched = false; renderSheet();
 });
-$('#cats').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (!b) return; F.cat = b.dataset.cat; F.catTouched = true; renderSheet(); });
+$('#cats').addEventListener('click', e => { if (e.target.closest('#gearBtn')) { openMgr(F.type); return; } const b = e.target.closest('[data-cat]'); if (!b) return; F.cat = b.dataset.cat; F.catTouched = true; renderSheet(); });
 $('#noteIn').addEventListener('input', e => { if (F.catTouched) return; const c = guessCat(e.target.value); if (c && c !== F.cat) { F.cat = c; renderSheet(); } });
 $('#noteIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
 $('#sheetDel').addEventListener('click', () => { const id = F.id; closeSheet(); removeEntry(id); });
 document.addEventListener('keydown', e => {
+  if (M.open) { if (e.key === 'Escape') closeMgr(); return; }
   if (!F.open) return;
   if (e.key === 'Escape') { closeSheet(); return; }
   if (e.target.tagName === 'INPUT') return;
@@ -649,7 +815,63 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'Enter') { e.preventDefault(); submit(); }
 });
 
+/* ---------- category manager (opens from settings, or over the entry sheet) ---------- */
+const M = { open:false, type:'out' };
+function openMgr(type){
+  M.open = true; M.type = type;
+  $('#catIn').value = ''; $('#catErr').textContent = '';
+  if (document.activeElement) document.activeElement.blur();
+  renderMgr(); $('#catSheet').scrollTop = 0;
+  $('#scrim2').hidden = false; $('#catSheet').classList.add('open');
+}
+function closeMgr(){
+  M.open = false; $('#catSheet').classList.remove('open'); $('#scrim2').hidden = true;
+  if (document.activeElement) document.activeElement.blur();
+  if (F.open) renderSheet();
+  render();
+}
+function renderMgr(){
+  document.querySelectorAll('#mgrSeg button').forEach(b => b.classList.toggle('on', b.dataset.type === M.type));
+  const off = allCats(M.type).filter(c => S.settings.hiddenCats.includes(c));
+  const row = (c, isOff) => `<div class="catrow ${isOff?'off':''}"><span>${esc(catName(c))}</span>${c === FALLBACK[M.type] ? `<span class="fixed">${esc(t('keep'))}</span>` : `<button class="mini ${isOff?'':'del'}" data-${isOff?'on':'off'}="${esc(c)}">${esc(t(isOff ? 'restore' : 'remove'))}</button>`}</div>`;
+  $('#mgrList').innerHTML = activeCats(M.type).map(c => row(c, false)).join('')
+    + (off.length ? `<div class="section-h"><span>${esc(t('removedCats'))}</span></div>` + off.map(c => row(c, true)).join('') : '')
+    + `<p class="label" style="margin:14px 0 4px">${esc(t('catNote'))}</p>`;
+}
+function showCat(c){ S.settings.hiddenCats = S.settings.hiddenCats.filter(x => x !== c); }
+$('#catMgrBtn').addEventListener('click', () => openMgr('out'));
+$('#mgrClose').addEventListener('click', closeMgr);
+$('#scrim2').addEventListener('click', closeMgr);
+$('#mgrSeg').addEventListener('click', e => {
+  const b = e.target.closest('[data-type]'); if (!b) return;
+  M.type = b.dataset.type; $('#catErr').textContent = ''; renderMgr();
+});
+$('#catIn').addEventListener('input', () => { $('#catErr').textContent = ''; });
+$('#catForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('#catIn').value.trim().slice(0, 12);
+  if (!name) { $('#catErr').textContent = t('catEmpty'); return; }
+  let c = findCat(name, M.type);
+  if (c && !S.settings.hiddenCats.includes(c)) { $('#catErr').textContent = t('catDup'); return; }
+  if (c) showCat(c); else c = newCat(name, M.type);
+  if (F.open && F.type === M.type) { F.cat = c; F.catTouched = true; }
+  $('#catIn').value = ''; $('#catIn').blur();
+  renderMgr(); if (persist()) toast(t('catAdded'));
+});
+$('#mgrList').addEventListener('click', e => {
+  const off = e.target.closest('[data-off]'), on = e.target.closest('[data-on]');
+  if (on) showCat(on.dataset.on);
+  else if (off) {
+    const c = off.dataset.off;
+    const used = S.entries.some(x => x.cat === c) || S.log.some(x => x.before.cat === c || (x.after && x.after.cat === c));
+    if (!CATS[M.type].includes(c) && !used) S.settings.cats[M.type] = S.settings.cats[M.type].filter(x => x.id !== c);
+    else S.settings.hiddenCats.push(c);
+  } else return;
+  persist(); renderMgr();
+});
+
 /* ---------- stats & settings controls ---------- */
+$('#histBtn').addEventListener('click', () => go('history'));
 function shiftMonth(n){
   const [y, m] = S.statsMonth.split('-').map(Number); const d = new Date(y, m - 1 + n, 1);
   S.statsMonth = dkey(d).slice(0,7); renderStats();
@@ -707,9 +929,8 @@ function parseCSV(text){
   return rows.filter(r => r.some(x => x.trim()));
 }
 function catFromName(name, type){
-  const n = name.trim().toLowerCase();
-  for (const L of ['zh','en']) for (const c of CATS[type]) if (I18N[L].cats[c].toLowerCase() === n) return c;
-  return type === 'in' ? 'otherIn' : 'other';
+  const n = name.trim().slice(0, 12).trim();
+  return n ? findCat(n, type) || newCat(n, type) : FALLBACK[type];
 }
 $('#importBtn').addEventListener('click', () => $('#importFile').click());
 $('#importFile').addEventListener('change', async e => {

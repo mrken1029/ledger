@@ -3,7 +3,7 @@
 // then fetch a fresh copy in the background so the next open gets any update.
 // Bump VERSION on every update: phones notice the changed sw.js, download the
 // new files (skipping the browser's HTTP cache), and the page reloads itself.
-const VERSION = 'ledger-v5';
+const VERSION = 'ledger-v6';
 const FILES = [
   './',
   './index.html',

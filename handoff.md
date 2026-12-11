@@ -1,7 +1,7 @@
 # 交接说明：暗金账本 Ledger
 
 这份文件写给接手这个项目的新对话或开发者。读完就能继续开发、测试和发布。
-最后更新：2026-11-29
+最后更新：2026-12-11
 
 ---
 
@@ -12,7 +12,7 @@
 - **线上网址**：https://mrken1029.github.io/ledger/
 - **GitHub 仓库**：https://github.com/mrken1029/ledger （公开仓库，用 GitHub Pages 发布，分支 `main`，根目录）
 - **本地项目文件夹**：`~/Documents/ledger/ledger-pwa`（这是 Git 仓库）
-- **当前线上版本**：缓存版本 `ledger-v5`（加入浅色主题）。
+- **当前线上版本**：缓存版本 `ledger-v6`（分类明细、24 小时编辑历史、自定义分类）。写这份说明时 v6 还没推送，线上是 v5；以 `git log` 为准。
 
 ## 2. 用户的偏好（很重要）
 
@@ -30,7 +30,7 @@
 
 ```
 ledger-pwa/
-├── index.html            整个 App：HTML + CSS + JS 都在这一个文件里（约 730 行）
+├── index.html            整个 App：HTML + CSS + JS 都在这一个文件里（约 990 行）
 ├── sw.js                 Service Worker，负责离线缓存和自动更新
 ├── manifest.webmanifest  App 名称、图标、全屏模式
 ├── icons/                icon-192.png、icon-512.png、apple-touch-icon.png（三根金色柱子）
@@ -52,7 +52,9 @@ ledger-pwa/
   - 分类：支出 8 类（餐饮、交通、购物、日用、娱乐、住房、医疗、其他），收入 4 类（工资、奖金、理财、其他）
   - 根据备注里的关键词自动选分类，已加入马来西亚常用词（nasi、mamak、Grab、TNG、Shopee、TNB 等）
   - 备注（可选）、日期（默认今天）
-- **统计页**：可以切换月份；显示支出、收入、结余，以及按分类的占比条和当月流水
+- **统计页**：可以切换月份；显示支出、收入、结余，以及按分类的占比条和当月流水。点一个分类进入明细页：按备注汇总花在哪里，下面是该分类当月每一笔
+- **编辑历史**（设置页进入）：修改和删除保留 24 小时，显示改前 → 改后，可以还原
+- **自定义分类**：设置页"管理分类"，或记账面板里的齿轮打开。可以添加、删除、恢复；"其他"固定不能删。删除不影响旧记录
 - **设置页**：语言、外观（跟随系统 / 深色 / 浅色）、月预算、导出 CSV、导入 CSV（会跳过重复记录）、显示上次导出日期和记录总数
 - **离线**：第一次联网打开后完全离线可用
 - **自动更新**：App 切回前台时检查新版本，发现后自动刷新（如果记账面板正开着，等关闭后再刷新）
@@ -60,14 +62,16 @@ ledger-pwa/
 ## 5. 数据和存储
 
 - 所有记录存在手机浏览器的 `localStorage` 里，key 是 `ledger.v1`，**不会上传到任何地方**
-- 存储格式：`{ entries: [...], settings: {...} }`
+- 存储格式：`{ entries: [...], settings: {...}, log: [...] }`
 - 每笔记录：
   ```js
   { id, kind:'entry', type:'out'|'in', cents /* 整数，单位：分 */, cat, note, date:'YYYY-MM-DD', ts }
   ```
   金额以"分"为整数存储，避免浮点误差
-- settings：`{ budget /* 分 */, lang:'auto'|'zh'|'en', theme:'auto'|'dark'|'light', lastExport:'YYYY-MM-DD'|null }`（旧数据没有 theme 时按 'auto' 处理）
+- settings：`{ budget /* 分 */, lang:'auto'|'zh'|'en', theme:'auto'|'dark'|'light', lastExport:'YYYY-MM-DD'|null, cats:{out:[{id,name}],in:[...]} /* 自定义分类 */, hiddenCats:[分类 id] /* 已删除的分类 */ }`（旧数据没有 theme 时按 'auto' 处理）
+- log（编辑历史，新的在前）：`{ at, act:'edit'|'del', before, after? }`，超过 24 小时自动清掉
 - **备份**靠 CSV 导出和导入。导出的列：日期、类型、分类、金额 (RM)、备注；文件开头带 BOM，方便 Excel 正确显示中文
+- 导入 CSV 时，不认识的分类名会自动建成自定义分类（v5 及以前是归到"其他"）
 - **改数据格式时必须兼容旧数据**，用户手机上已经有真实记录
 
 ## 6. 代码结构（index.html 里的 `<script>`）
@@ -79,16 +83,17 @@ ledger-pwa/
 2. 工具函数：`dkey`、`money`、`t()`、`catName()`、`dayLabel()` 等
 3. 全局状态 `S` = `{ entries, settings, view, prevView, statsMonth, barSel }`
 4. 存储：`load()`、`persist()`、`putEntry()`、`removeEntry()`
-5. 渲染：`renderHome()`、`renderStats()`、`renderSettings()`，统一入口 `render()`
+5. 渲染：`renderHome()`、`renderStats()`、`renderCat()`、`renderHistory()`、`renderSettings()`，统一入口 `render()`
 6. 列表交互：左滑删除用 pointer 事件实现，点击编辑
 7. 记账面板：`F` 是面板状态，`F.amt` 存算式字符串；相关函数有 `evalExpr()`、`fmtExpr()`、`press()`、`submit()`
-8. CSV 导出和导入：`buildCSV()`、`parseCSV()`、`catFromName()`
-9. 启动：注册 Service Worker、自动更新逻辑、`navigator.storage.persist()`
+8. 分类管理面板：`M` 是面板状态，`openMgr()`、`renderMgr()`；取分类列表用 `activeCats(type)`，不要直接用 `CATS`
+9. CSV 导出和导入：`buildCSV()`、`parseCSV()`、`catFromName()`
+10. 启动：注册 Service Worker、自动更新逻辑、`navigator.storage.persist()`
 
 ## 7. 发布流程
 
 每次改完代码：
-1. **把 `sw.js` 里的 `VERSION` 加 1**（当前是 `ledger-v5`，下次改成 `ledger-v6`）。不改的话，手机不会更新
+1. **把 `sw.js` 里的 `VERSION` 加 1**（当前是 `ledger-v6`，下次改成 `ledger-v7`）。不改的话，手机不会更新
 2. 在 `~/Documents/ledger/ledger-pwa` 文件夹里运行：
    ```bash
    git add .
@@ -121,7 +126,7 @@ Git 推送用的是 GitHub classic token（勾选了 repo 权限），已经存�
 
 ## 10. 后续可以考虑的方向（还没做）
 
-- 自定义分类、调整分类顺序
+- 调整分类顺序、给分类改名
 - 多账户（现金 / TNG / 银行卡 / 信用卡）
 - 周期账单（房租、订阅自动记）
 - 多设备同步或云备份（现在只有手动 CSV）
